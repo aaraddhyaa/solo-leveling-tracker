@@ -1,0 +1,5 @@
+print("SYSTEM ONLINE")
+print("Player: Ava")
+print("Rank: E")
+print("Level: 1")
+print("Daily quest: Build the system that builds me.")
