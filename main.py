@@ -17,6 +17,7 @@ class Player:
         self.rank = "E"
         self.level = 1
         self.xp = 0
+        self.next_level_xp = 100
         self.stats = {
             "Strength": 10,
             "Vitality": 10,
@@ -30,6 +31,18 @@ class Player:
 
     def add_quest(self, quest):
         self.quests.append(quest)
+    def complete_quest(self, quest):
+        if quest.completed:
+           print(f"{quest.name} is already completed.")
+           return
+        quest.completed = True
+        self.xp +=quest.xp_reward 
+        self.stats[quest.stat] += quest.xp_reward // 5 
+
+        while self.xp >= self.next_level_xp:
+           self.level += 1
+           self.next_level_xp += self.level * 100
+           print(f"LEVEL UP! {self.name} reached Level {self.level}")   
 
     def show_status(self):
         print("SYSTEM ONLINE")
@@ -53,6 +66,13 @@ def main():
     player.add_quest(Quest("AI/FDE deep work", "Craft", 25))
     player.add_quest(Quest("Body training", "Strength", 15))
     player.add_quest(Quest("Spanish practice", "Charisma", 10))
+    player.add_quest(Quest("Weekly boss: ship a project", "Career", 50, "weekly"))
+    player.complete_quest(player.quests[0])
+    player.complete_quest(player.quests[1])
+    player.complete_quest(player.quests[2]) 
+    player.complete_quest(player.quests[3])
+    player.complete_quest(player.quests[4])
+    player.complete_quest(player.quests[0])  # Attempt to complete an already completed quest
     player.show_status()
 
 
