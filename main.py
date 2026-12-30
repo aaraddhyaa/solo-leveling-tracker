@@ -1,3 +1,12 @@
+import json
+import os
+
+SAVE_FILE = "progress.json"
+
+
+
+
+
 class Quest:
     def __init__(self, name, stat, xp_reward, frequency="daily"):
         self.name = name
@@ -58,7 +67,40 @@ class Player:
         print("QUESTS")
         for quest in self.quests:
             print(quest.describe())
+def save_progress(player):
+    data = {
+        "name": player.name,
+        "rank": player.rank,
+        "level": player.level,
+        "xp": player.xp,
+        "next_level_xp": player.next_level_xp,
+        "stats": player.stats,
+        "completed_quests": [
+            quest.name for quest in player.quests if quest.completed
+        ],
+    }
+    with open(SAVE_FILE, "w") as file:
+        json.dump(data, file, indent=2)
 
+def load_progress(player):
+    if not os.path.exists(SAVE_FILE):
+        return False
+
+    with open(SAVE_FILE, "r") as file:
+        data = json.load(file)
+
+    player.name = data["name"]
+    player.rank = data["rank"]
+    player.level = data["level"]
+    player.xp = data["xp"]
+    player.next_level_xp = data["next_level_xp"]
+    player.stats = data["stats"]
+
+    for quest in player.quests:
+        if quest.name in data["completed_quests"]:
+            quest.completed = True
+
+    return True     
 
 def main():
     player = Player("Ava")
@@ -67,6 +109,12 @@ def main():
     player.add_quest(Quest("Body training", "Strength", 15))
     player.add_quest(Quest("Spanish practice", "Charisma", 10))
     player.add_quest(Quest("Weekly boss: ship a project", "Career", 50, "weekly"))
+    loaded = load_progress(player)
+
+    if not loaded:
+        name = input("Enter your player name: ").strip()
+        if name:
+           player.name = name
     player.complete_quest(player.quests[0])
     player.complete_quest(player.quests[1])
     player.complete_quest(player.quests[2]) 
@@ -74,6 +122,8 @@ def main():
     player.complete_quest(player.quests[4])
     player.complete_quest(player.quests[0])  # Attempt to complete an already completed quest
     player.show_status()
+    save_progress(player)
+    print("Progress saved.")
 
 
 if __name__ == "__main__":
